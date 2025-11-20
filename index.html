@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memória – Taberna</title>
+<style>
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI, Roboto, "Helvetica Neue", Arial;background:#6b4f4f;display:flex;justify-content:center;align-items:center;}
+.game-wrapper{width:100%;height:100%;position:relative;overflow:hidden;display:flex;justify-content:center;align-items:center;}
+#gameBoard{display:grid;grid-template-columns:repeat(4, 70px);grid-gap:10px;}
+.card{width:70px;height:100px;background:#fff;border-radius:8px;display:flex;justify-content:center;align-items:center;font-size:30px;color:#6b4f4f;cursor:pointer;user-select:none;transition:0.3s;transform-style:preserve-3d;position:relative;}
+.card.flipped{transform:rotateY(180deg);}
+.card .front, .card .back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:8px;display:flex;justify-content:center;align-items:center;}
+.card .front{background:#fff;color:#6b4f4f;transform:rotateY(180deg);}
+.card .back{background:#ffcc99;color:#fff;font-weight:bold;}
+#info{position:absolute;top:10px;left:10px;color:#fff;font-size:16px;}
+</style>
+</head>
+<body>
+<div class="game-wrapper">
+  <div id="gameBoard"></div>
+  <div id="info">Tentativas: <span id="tries">0</span> | Score: <span id="score">0</span></div>
+</div>
+
+<script>
+const board = document.getElementById('gameBoard');
+const triesEl = document.getElementById('tries');
+const scoreEl = document.getElementById('score');
+
+const symbols=['🍷','🥘','🧀','🍺','🥖','🍯','☕','🍊'];
+let cards=[], firstCard=null, secondCard=null, lock=false, tries=0, score=0;
+
+function initGame(){
+  cards=[];
+  const doubleSymbols=[...symbols,...symbols];
+  doubleSymbols.sort(()=>0.5-Math.random());
+  board.innerHTML='';
+  doubleSymbols.forEach(sym=>{
+    const card=document.createElement('div');
+    card.classList.add('card');
+    card.innerHTML=`<div class="front">${sym}</div><div class="back">?</div>`;
+    card.addEventListener('click',()=>flipCard(card));
+    board.appendChild(card);
+    cards.push(card);
+  });
+  tries=0; score=0; updateInfo();
+}
+
+function flipCard(card){
+  if(lock||card.classList.contains('flipped')) return;
+  card.classList.add('flipped');
+  if(!firstCard){ firstCard=card; return; }
+  secondCard=card;
+  lock=true;
+  tries++;
+  if(firstCard.querySelector('.front').textContent===secondCard.querySelector('.front').textContent){
+    score++;
+    resetTurn();
+  } else{
+    setTimeout(()=>{firstCard.classList.remove('flipped'); secondCard.classList.remove('flipped'); resetTurn();},800);
+  }
+  updateInfo();
+}
+
+function resetTurn(){ firstCard=null; secondCard=null; lock=false; }
+function updateInfo(){ triesEl.textContent=tries; scoreEl.textContent=score; }
+initGame();
+</script>
+</body>
+</html>
